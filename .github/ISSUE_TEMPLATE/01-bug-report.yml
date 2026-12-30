@@ -1,0 +1,47 @@
+name: Bug report
+description: Report something that went wrong in the Mac connector.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public, including its title.** Use fictional names and summarize errors in your own words. Leave out emails, usernames, paths, device addresses, serials, passwords and keys. Never attach logs, screenshots, games, saves or backups.
+
+        If a transfer put data at risk, stop syncing and keep both copies. You do not need to repeat a risky operation. For security vulnerabilities, use **Security → Report a vulnerability** if available. Keep sensitive details out of public issues.
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How were you connected?
+      options:
+        - USB
+        - Wi-Fi
+        - Both
+        - No connection or unsure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and handheld model
+      description: Include the app version from Help → About & license, macOS version, handheld model and KNULLI release if known.
+      placeholder: Connector 1.0.0, macOS 14, RG34XX, Gladiator II
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you doing?
+      description: Describe the steps you already took. Use examples such as “I selected Saves and clicked Sync now.”
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened, and what did you expect?
+      description: Summarize any error and whether it happened once or repeatedly.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the title and report for private information and left out all attachments.
+          required: true

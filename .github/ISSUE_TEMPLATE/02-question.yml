@@ -1,0 +1,36 @@
+name: Setup or usage question
+description: Ask about connecting, transferring files, backups or recovery.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This question and its title are public.** Check the connector’s offline Help first (⌘?). Use fictional examples. Leave out contact details, filenames, paths, addresses, serials, passwords and keys. Never attach logs, screenshots, games, saves or backups.
+
+        If a save may be at risk, pause automatic sync and preserve both copies. Keep security vulnerabilities out of public issues.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Where do you need help?
+      options:
+        - First connection or USB
+        - Wi-Fi pairing
+        - File transfers
+        - Backup, sync or recovery
+        - OS restore points
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to do?
+      description: Describe where you got stuck and what you have tried. Mention versions and handheld model if relevant.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the title and question for private information and left out all attachments.
+          required: true

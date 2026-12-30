@@ -1,0 +1,21 @@
+name: macOS QA
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test-and-package:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check source and run tests
+        run: |
+          swift --version
+          ./scripts/test.sh
+          ./scripts/test-model.sh
+      - name: Build and verify local app
+        run: ./scripts/package-app.sh
+      - name: Verify source release
+        run: ./scripts/source-archive.sh

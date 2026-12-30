@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>KnulliConnector</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.unofficial-knulli-connector.macos</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Unofficial Knulli Connector</string>
+	<key>CFBundleDisplayName</key>
+	<string>Unofficial Knulli Connector</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>ConnectorPublicRepository</key>
+	<string>https://github.com/KyleCoppola/knulli-macos-connector</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connects to your USB-paired KNULLI handheld over Wi-Fi to transfer and back up files.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Opens a shell in Terminal on the connected handheld when you click Shell.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSUIElement</key>
+	<false/>
+</dict>
+</plist>

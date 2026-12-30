@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement to the connector.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request and its title are public.** Use fictional examples. Leave out contact details, library names, paths, device identifiers, passwords and keys. Never attach logs, screenshots, games, saves or backups.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to accomplish?
+      description: Describe the task and what makes it difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: How could the connector help?
+      description: Mention any safeguards you would want for changes to files or backups.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked the title and request for private information and left out all attachments.
+          required: true
