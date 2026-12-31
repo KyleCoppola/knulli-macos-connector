@@ -1,3 +1,4 @@
+.gitattributes
 .github/ISSUE_TEMPLATE/01-bug-report.yml
 .github/ISSUE_TEMPLATE/02-question.yml
 .github/ISSUE_TEMPLATE/03-feature-request.yml

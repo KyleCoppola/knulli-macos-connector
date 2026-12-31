@@ -2,6 +2,10 @@
 
 ## Reproducible checks
 
+The Windows edition was added on December 31, 2026. Its [build and test guide](https://github.com/KyleCoppola/knulli-macos-connector/tree/main/windows) covers its .NET projects and synthetic fixtures. The Mac and Windows source archives have separate lists in `scripts/release-files.txt` and `windows/release-files.txt`. The archive audit checks their union against all eligible Git paths and compares every staged blob to the reviewed input. Both archives are verified and hashed. The Mac source archive also supports a standalone audit after extraction.
+
+Run `python -I scripts/release-audit.py archive` from a reviewed checkout on either platform. The new Windows image is a rendering of the app with synthetic data. The Windows icon reuses PNG art from the original Mac icon. Keep the Windows build private until signing, clean-machine tests, disposable-media write and recovery checks and owner review are complete.
+
 Run these commands from a clean copy of the source on macOS with Swift 6 and Python 3.9 or later.
 
 ```sh

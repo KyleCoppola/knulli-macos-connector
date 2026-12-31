@@ -1,0 +1,255 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Unofficial Knulli Connector" Width="1250" Height="798" MinWidth="1010" MinHeight="620"
+ Background="#1A1A1D" Foreground="#F5F5F7" FontFamily="Segoe UI" FontSize="14"
+ TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" WindowStartupLocation="CenterScreen">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#FAFAFB"/>
+   <Setter Property="Background" Value="#46464C"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="FontSize" Value="13"/>
+   <Setter Property="Margin" Value="3"/>
+   <Setter Property="Padding" Value="12,7"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="Body" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" RecognizesAccessKey="False"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Background" Value="#606068"/><Setter Property="Foreground" Value="White"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#FFAC68"/><Setter TargetName="Body" Property="BorderThickness" Value="1"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value="0.65"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value="0.46"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="Button" x:Key="IconButton" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="16"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="7"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="Small">
+   <Setter Property="Foreground" Value="#CECDD4"/><Setter Property="FontSize" Value="12.5"/>
+   <Setter Property="Margin" Value="0,4,0,0"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="Section"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,6"/></Style>
+  <Style TargetType="Border" x:Key="Panel"><Setter Property="Background" Value="#29292E"/><Setter Property="CornerRadius" Value="18"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#505056"/></Style>
+  <Style TargetType="Border" x:Key="Group" BasedOn="{StaticResource Panel}"><Setter Property="Padding" Value="18,15"/><Setter Property="Margin" Value="0,0,10,13"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="Margin" Value="0,6"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style TargetType="ListBox" x:Key="Browser">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0,1,0,0"/><Setter Property="BorderBrush" Value="#49494D"/>
+   <Setter Property="Foreground" Value="White"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+   <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+   <Setter Property="ItemContainerStyle"><Setter.Value>
+    <Style TargetType="ListBoxItem">
+     <Setter Property="Foreground" Value="#F5F5F7"/>
+     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+      <Border Name="Row" BorderThickness="0,0,0,1" BorderBrush="#39393F" Background="Transparent" Padding="13,9">
+       <ContentPresenter/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#37373D"/></Trigger>
+       <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#5A402C"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate></Setter.Value></Setter>
+    </Style>
+   </Setter.Value></Setter>
+  </Style>
+  <DataTemplate x:Key="FileRow">
+   <Grid ToolTip="{Binding Name}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="27"/><ColumnDefinition Width="*"/><ColumnDefinition Width="76"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions>
+    <Grid Width="19" Height="17" HorizontalAlignment="Left">
+     <TextBlock Name="Document" Text="{Binding Symbol}" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#D0CFD4" VerticalAlignment="Center"/>
+     <Path Name="Folder" Visibility="Collapsed" Fill="#FA8D2E" Data="M 1,3 Q 1,1 3,1 L 8,1 10,3 16,3 Q 18,3 18,5 L 18,6 1,6 Z M 1,7 L 18,7 18,14 Q 18,16 16,16 L 3,16 Q 1,16 1,14 Z"/>
+    </Grid>
+    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+    <TextBlock Grid.Column="2" Text="{Binding Info}" Foreground="#D4D3D9" HorizontalAlignment="Right" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <TextBlock Grid.Column="3" Text="{Binding Date}" Foreground="#D4D3D9" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" FontSize="12" VerticalAlignment="Center"/>
+   </Grid>
+   <DataTemplate.Triggers>
+    <MultiDataTrigger>
+     <MultiDataTrigger.Conditions>
+      <Condition Binding="{Binding Folder}" Value="True"/>
+      <Condition Binding="{Binding Blocked}" Value="False"/>
+     </MultiDataTrigger.Conditions>
+     <Setter TargetName="Document" Property="Visibility" Value="Collapsed"/>
+     <Setter TargetName="Folder" Property="Visibility" Value="Visible"/>
+    </MultiDataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
+ </Window.Resources>
+ <DockPanel LastChildFill="True" Background="#1A1A1D">
+  <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="#39393E" Padding="22,15,18,16">
+   <DockPanel>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+     <Border Background="#37373D" BorderBrush="#535359" BorderThickness="1" CornerRadius="16" Padding="12,7" Margin="0,0,10,0">
+      <StackPanel Orientation="Horizontal"><Ellipse Name="Light" Width="10" Height="10" Fill="#FFB34A" Margin="0,0,9,0"/>
+       <TextBlock Name="ConnectionState" Text="Disconnected" FontSize="13" FontWeight="SemiBold" MaxWidth="320" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+     </Border>
+     <Button Name="Remote" Content="Remote"/>
+     <Button Name="Shell" Content="Shell"/>
+     <Button Name="Retry" Content="Retry"/>
+     <Button Name="Help" Content="&#xE897;" ToolTip="Help and license  •  F1" Style="{StaticResource IconButton}"/>
+    </StackPanel>
+    <StackPanel>
+     <TextBlock FontSize="20" FontWeight="Bold">Unofficial Knulli Connector</TextBlock>
+     <TextBlock Name="Subtitle" Style="{StaticResource Small}" Text="Windows   •   USB and Wi-Fi"/>
+     <TextBlock Name="Card" Style="{StaticResource Small}" Text="Connect a handheld using a USB data cable."/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <DockPanel DockPanel.Dock="Top" Margin="18,11,18,12">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button Name="Adb" Content="Choose adb.exe…"/><Button Name="SaveZip" Content="Save ZIP…"/>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal">
+    <Button Name="TransferTab" Padding="21,10" Content="File Transfer"/>
+    <Button Name="SyncTab" Padding="21,10" Content="Backup / Sync"/>
+   </StackPanel>
+  </DockPanel>
+  <Border DockPanel.Dock="Bottom" Padding="20,8" BorderThickness="0,1,0,0" BorderBrush="#39393E">
+   <DockPanel>
+    <Button Name="Cancel" DockPanel.Dock="Right" Content="Cancel" IsEnabled="False"/>
+    <ProgressBar Name="Progress" DockPanel.Dock="Right" Width="160" Height="6" Margin="14,0" BorderThickness="0" Background="#37373E" Foreground="#FA8D2E"/>
+    <TextBlock Name="Status" VerticalAlignment="Center" Foreground="#DADAE1" TextWrapping="Wrap" Text="Choose adb.exe to connect. No device has been accessed."/>
+   </DockPanel>
+  </Border>
+  <Grid Margin="17,4,17,16">
+   <Grid Name="BrowserPage">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="154"/><ColumnDefinition Width="*"/><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/><ColumnDefinition Width="154"/></Grid.ColumnDefinitions>
+    <DockPanel Margin="0,10,8,0">
+     <TextBlock DockPanel.Dock="Top" FontSize="13" FontWeight="SemiBold" Text="PC folders" Margin="7,0,0,9"/>
+     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="PcLinks"/></ScrollViewer>
+    </DockPanel>
+    <Border Grid.Column="1" Style="{StaticResource Panel}" Margin="4,0">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top" Margin="15,14,15,12">
+      <DockPanel>
+       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+        <Button Name="PcUp" Content="&#xE74A;" Style="{StaticResource IconButton}" ToolTip="Parent folder"/>
+        <Button Name="PcReload" Content="&#xE72C;" Style="{StaticResource IconButton}" ToolTip="Refresh"/>
+        <Button Name="PcFolder" Content="&#xE8B7;" Style="{StaticResource IconButton}" ToolTip="Choose a folder on this PC"/>
+       </StackPanel>
+       <Border Background="#5A402C" Width="42" Height="42" CornerRadius="10" Margin="0,0,12,0">
+        <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#FA8D2E" Text="&#xE7F8;" FontSize="22" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       </Border>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Name="PcTitle" Text="This PC" FontWeight="SemiBold" FontSize="17" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Name="PcCount" Text="0 items" Style="{StaticResource Small}"/>
+       </StackPanel>
+      </DockPanel>
+      <TextBlock Name="PcPath" FontFamily="Consolas" FontSize="13" Foreground="#D5D4DA" Margin="0,14,0,0" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+     <Border DockPanel.Dock="Bottom" BorderBrush="#49494D" BorderThickness="0,1,0,0" Padding="8">
+      <StackPanel Orientation="Horizontal">
+       <Button Name="PcNew" Content="New folder"/>
+       <Button Name="PcRename" Content="Rename"/>
+       <Button Name="PcDelete" Content="Delete"/>
+      </StackPanel>
+     </Border>
+     <Grid>
+      <ListBox Name="PcList" ItemsSource="{x:Null}" ItemTemplate="{StaticResource FileRow}" SelectionMode="Extended" Style="{StaticResource Browser}" AllowDrop="True"/>
+      <TextBlock Name="PcEmpty" IsHitTestVisible="False" Text="Empty folder" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#C0BFC6"/>
+     </Grid>
+    </DockPanel>
+   </Border>
+    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+     <Button Name="Upload" Content="&#xE72A;" Style="{StaticResource IconButton}" Background="#46464C" Height="42" Margin="7" ToolTip="Copy to handheld"/>
+     <Button Name="Download" Content="&#xE72B;" Style="{StaticResource IconButton}" Background="#46464C" Height="42" Margin="7" ToolTip="Copy to PC"/>
+    </StackPanel>
+    <Border Grid.Column="3" Style="{StaticResource Panel}" Margin="4,0">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top" Margin="15,14,15,12">
+      <DockPanel>
+       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+        <Button Name="DeviceUp" Content="&#xE74A;" Style="{StaticResource IconButton}" ToolTip="Parent folder"/>
+        <Button Name="DeviceReload" Content="&#xE72C;" Style="{StaticResource IconButton}" ToolTip="Refresh"/>
+        <Button Name="DeviceFolder" Content="&#xE8B7;" Style="{StaticResource IconButton}" ToolTip="Choose a mounted card"/>
+       </StackPanel>
+       <Border Background="#5A402C" Width="42" Height="42" CornerRadius="10" Margin="0,0,12,0">
+        <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#FA8D2E" Text="&#xE7FC;" FontSize="22" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       </Border>
+       <StackPanel VerticalAlignment="Center">
+        <TextBlock Name="DeviceTitle" Text="Handheld" FontWeight="SemiBold" FontSize="17" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Name="DeviceCount" Text="0 items" Style="{StaticResource Small}"/>
+       </StackPanel>
+      </DockPanel>
+      <TextBlock Name="DevicePath" FontFamily="Consolas" FontSize="13" Foreground="#D5D4DA" Margin="0,14,0,0" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+     <Border DockPanel.Dock="Bottom" BorderBrush="#49494D" BorderThickness="0,1,0,0" Padding="8">
+      <StackPanel Orientation="Horizontal">
+       <Button Name="DeviceNew" Content="New folder"/>
+       <Button Name="DeviceRename" Content="Rename"/>
+       <Button Name="DeviceDelete" Content="Delete"/>
+      </StackPanel>
+     </Border>
+     <Grid>
+      <ListBox Name="DeviceList" ItemsSource="{x:Null}" ItemTemplate="{StaticResource FileRow}" SelectionMode="Extended" Style="{StaticResource Browser}" AllowDrop="True"/>
+      <TextBlock Name="DeviceEmpty" IsHitTestVisible="False" Text="Empty folder" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#C0BFC6"/>
+     </Grid>
+    </DockPanel>
+   </Border>
+    <DockPanel Grid.Column="4" Margin="8,10,0,0">
+     <TextBlock DockPanel.Dock="Top" FontSize="13" FontWeight="SemiBold" Text="Device folders" Margin="7,0,0,9"/>
+     <StackPanel DockPanel.Dock="Bottom" Margin="7,10,0,8">
+      <TextBlock FontSize="13" FontWeight="SemiBold" Text="Storage"/>
+      <TextBlock Name="Mount" Style="{StaticResource Small}" Text="No device"/>
+      <TextBlock Name="Free" Style="{StaticResource Small}"/>
+     </StackPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="DeviceLinks"/></ScrollViewer>
+    </DockPanel>
+   </Grid>
+   <ScrollViewer Name="SyncPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+    <Grid Margin="4">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">PC backup folder</TextBlock>
+       <DockPanel><Button DockPanel.Dock="Right" Name="ChooseBackup" Content="Choose…"/><TextBlock Name="BackupPath" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="No folder selected"/></DockPanel>
+       <TextBlock TextWrapping="Wrap" Foreground="#D4D3D9">Sync copies missing files both ways. Dedicate an empty local folder to each handheld and card. Deletions are never mirrored.</TextBlock>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">Folders to include</TextBlock>
+       <TextBlock Name="SyncRoot" Text="Select a device folder to sync." Foreground="#D4D3D9" Margin="0,4,0,10"/>
+       <UniformGrid Name="Choices" Columns="2"/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">When to sync</TextBlock>
+       <CheckBox Name="Replace" Content="Allow newer files to replace older copies"/>
+       <TextBlock TextWrapping="Wrap" Foreground="#D4D3D9">Replacements require review. The previous copy goes into .knulli-versions on this PC. Check both clocks first.</TextBlock>
+       <ComboBox Name="Trigger" SelectedIndex="0" Padding="7" Margin="0,12,0,6">
+        <ComboBoxItem>Manual only</ComboBoxItem><ComboBoxItem>When the device connects</ComboBoxItem><ComboBoxItem>When either side changes</ComboBoxItem>
+       </ComboBox>
+       <CheckBox Name="PreferWifi" Content="Use paired Wi-Fi when USB is unplugged"/>
+      </StackPanel></Border>
+     </StackPanel>
+     <StackPanel Grid.Column="1" Margin="4,0,0,0">
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">Run</TextBlock>
+       <TextBlock TextWrapping="Wrap" Foreground="#D4D3D9">Review transfers before copying. Keep games closed. Files with matching sizes and timestamps within two seconds are skipped.</TextBlock>
+       <WrapPanel Margin="-3,10,0,0"><Button Name="RunSync" Content="Sync now" Background="#FA8D2E" Foreground="#18181B"/><Button Name="History" Content="Version history"/></WrapPanel>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">OS restore point</TextBlock>
+       <TextBlock TextWrapping="Wrap" Foreground="#D4D3D9">USB only. Leave the handheld at the menu. Save the boot image and available settings. Back up games and saves separately.</TextBlock>
+       <Button Name="RestorePoint" Content="Save OS restore point" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">OS update</TextBlock>
+       <TextBlock Name="UpdateInfo" TextWrapping="Wrap" Foreground="#D4D3D9">Look for KNULLI releases on GitHub. Installation and rollback are manual.</TextBlock>
+       <WrapPanel Margin="-3,10,0,0"><Button Name="Update" Content="Check for OS update"/><Button Name="Notes" Content="Release notes"/></WrapPanel>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Group}"><StackPanel>
+       <TextBlock Style="{StaticResource Section}">Wi-Fi pairing</TextBlock>
+       <TextBlock TextWrapping="Wrap" Foreground="#D4D3D9">Enable SSH on the handheld and use trusted Wi-Fi. Pair over a USB cable to verify its host key.</TextBlock>
+       <WrapPanel Margin="-3,10,0,0"><Button Name="Pair" Content="Pair over USB"/><Button Name="Wifi" Content="Connect remotely"/></WrapPanel>
+      </StackPanel></Border>
+     </StackPanel>
+    </Grid>
+   </ScrollViewer>
+  </Grid>
+ </DockPanel>
+</Window>

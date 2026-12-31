@@ -1,4 +1,15 @@
-# Unofficial Knulli Connector for macOS
+# Unofficial Knulli Connector for macOS and Windows
+
+Choose your desktop edition. Both source previews are independent of KNULLI, Batocera and Anbernic and use the same [non-commercial license](LICENSE).
+
+| Desktop | Get started | What you can do |
+| --- | --- | --- |
+| Windows 11 | [Windows build, setup and testing](https://github.com/KyleCoppola/knulli-macos-connector/tree/main/windows) | Browse in two panes, copy over USB or paired Wi-Fi, review two-way sync, create verified save ZIPs and save OS restore points |
+| macOS 14+ | [Mac build and setup](#build-and-run) | Browse, transfer, pair over USB, sync using the menu bar and save OS restore points |
+
+**Windows source preview, modified December 31, 2026.** This Windows port adapts the Mac interface and workflows. The original Swift app remains in `Sources/`. The Windows edition has its own build, tests and release list. USB reads have been tested on an RG34XX. Test writes, pairing and recovery on spare media before trusting either edition with irreplaceable data. No signed Windows download is provided.
+
+## macOS guide
 
 Browse an RG34XX from your Mac, copy files over USB or Wi-Fi, and keep a local copy of your saves. In **File Transfer**, your Mac is on the left and the handheld is on the right.
 

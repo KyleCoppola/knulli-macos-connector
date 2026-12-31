@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework Condition="'$(NativeTests)' == 'true'">net48</TargetFramework>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <StartupObject>KnulliPreview.Tests</StartupObject>
+    <ApplicationIcon Condition="'$(NativeTests)' == 'true'">../Connector.ico</ApplicationIcon>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Backup.cs;../Usb.cs;../Tests.cs;../Connection.cs;../Handheld.cs;../Files.cs;TransferTests.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeTests)' == 'true'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="[1.0.3]" PrivateAssets="all" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Compile Include="../App.cs;../Desktop.cs;../Sync.cs;UiTests.cs" />
+    <EmbeddedResource Include="../Desktop.xaml" LogicalName="Desktop.xaml" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Net.Http" />
+    <EmbeddedResource Include="../LICENSE.txt" LogicalName="ConnectorLicense.txt" />
+    <EmbeddedResource Include="../Connector.ico" LogicalName="ConnectorIcon" />
+  </ItemGroup>
+</Project>

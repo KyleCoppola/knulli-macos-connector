@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **This question and its title are public.** Check the connector’s offline Help first (⌘?). Use fictional examples. Leave out contact details, filenames, paths, addresses, serials, passwords and keys. Never attach logs, screenshots, games, saves or backups.
+        **This question and its title are public.** Check the connector’s offline Help first (F1 on Windows or ⌘? on Mac). Use fictional examples. Leave out contact details, filenames, paths, addresses, serials, passwords and keys. Never attach logs, screenshots, games, saves or backups.
 
         If a save may be at risk, pause automatic sync and preserve both copies. Keep security vulnerabilities out of public issues.
   - type: dropdown

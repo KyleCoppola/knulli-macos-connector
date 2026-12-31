@@ -1,0 +1,163 @@
+Unofficial Knulli Connector Non-Commercial License
+Version 1.0, October 2026 (editorial revision December 30, 2026)
+
+Copyright (c) 2026 the copyright holders of Unofficial Knulli Connector
+
+This is a custom license for a source-available prototype. It is not legal advice.
+A lawyer should review it before you rely on it.
+
+Unofficial Knulli Connector is not affiliated with, endorsed by,
+sponsored by, or maintained by the Knulli project, the Batocera project, or
+the makers of any handheld. "Knulli" and "Batocera" are names of those
+projects. Nothing in this license makes this app part of either project.
+
+By copying, modifying, forking, distributing, or using the software, you
+agree to this license and you accept the risk of using it. If you do not
+agree, do not copy, modify, fork, distribute, or use it.
+
+1. What this license covers
+
+"The software" means the original source code, scripts, and original
+documentation of Unofficial Knulli Connector that the copyright holders publish under
+this license.
+
+This license does not cover, and does not relicense:
+
+- Knulli, Batocera, or any other firmware, guide, release, website, or file
+  published by those projects;
+- Google Android platform-tools, including adb, installed separately;
+- names, logos, and artwork that belong to someone else, including the
+  Knulli name and the Knulli scarab;
+- any other third-party component. Each of those stays under its own
+  license.
+
+Knulli is a distribution made of many components. Those components keep
+their own licenses. Consult the applicable upstream notices for each work.
+If this license and a third-party license both apply to the same component,
+the third-party license controls that component. This license controls the
+original Unofficial Knulli Connector software.
+
+You must follow Knulli's and Batocera's licenses, and every other
+third-party license, when you use or redistribute their work. This app does
+not give you any extra right to their work.
+
+2. What you may do
+
+You may use, study, copy, modify, fork, and distribute the software, and
+you may publish a modified version, if you follow every condition in this
+license.
+
+These permissions are for personal, educational, hobby, and other
+non-commercial use. They are free of charge.
+
+3. Commercial use is not allowed
+
+You may not use the software, or a modified version of it, for commercial
+advantage or for profit. That includes selling it, renting it, licensing it
+for a fee, charging for a download or a build, bundling it with a product
+or service that you sell, offering it as part of a paid service, or placing
+paid advertising on a copy you distribute.
+
+Giving someone a copy for free is allowed. Using it yourself on a handheld
+you own is allowed. Those things are not commercial use.
+
+4. Conditions on every copy and fork
+
+If you distribute the software or a modified version, you must:
+
+a. Include a copy of this license with it.
+
+b. Keep the copyright notice, this license, and the statement that the
+   software is not affiliated with Knulli or Batocera.
+
+c. Keep the notices that the software is provided without warranty and
+   without liability.
+
+d. If you changed it, add a prominent notice that you changed it, the date
+   of the change, and that your version is not the unmodified original.
+
+e. License the software and the whole modified version under this same
+   license, with no added restriction and no removed condition. You may not
+   relicense it, sell a license to it, or publish it under terms that allow
+   commercial use.
+
+f. Give recipients the corresponding source code of the version you
+   distribute, under this license.
+
+You may not remove the original copyright and present the unmodified
+software, or someone else's changes, as your own work. You may add your own
+copyright notice for changes you actually wrote. That notice does not
+replace the original notice and does not make you the author of the
+original software.
+
+A fork must not state or imply that it is an official Knulli or Batocera
+release, or that Knulli or Batocera made, reviewed, or supports it.
+
+5. Names and artwork
+
+This license does not grant trademark rights or any other right in the
+Knulli name, the Batocera name, their logos, or the Knulli scarab. Those
+belong to their owners. You may refer to them to tell the truth about what
+this unofficial tool talks to. You may not use them to suggest sponsorship,
+partnership, or approval.
+
+6. Prototype, and your own risk
+
+The software is a source-available prototype. It can fail. It can copy the
+wrong file, stop halfway, or leave a handheld, an SD card, or a Mac folder
+in a state you did not expect. Firmware, save files, and storage settings
+can be damaged or lost. Knulli's guides, releases, and installers are
+Knulli's. This project does not control them and is not responsible for
+them, for mistakes in them, or for what happens when you follow them or
+use their files.
+
+You use the software at your own risk. You also use Knulli, Batocera, and
+their guides and releases at your own risk.
+
+Links in the app to a Knulli release, a reflash image, or a major-update
+guide point at pages Knulli publishes. This project does not control those
+pages. Opening a link, downloading a release, reflashing a card, or
+installing a major update is your decision. You do so at your own risk.
+You are responsible for backups before you rely on the software or follow
+those links.
+
+7. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE
+COPYRIGHT HOLDERS DO NOT WARRANT THAT THE SOFTWARE WILL WORK WITH ANY
+VERSION OF KNULLI, THAT A DEVICE WILL BOOT, THAT FILES WILL BE PRESERVED,
+OR THAT A BACKUP CAN BE RESTORED.
+
+8. No liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDERS AND
+CONTRIBUTORS WILL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+WHETHER IN CONTRACT, TORT, OR OTHERWISE, ARISING FROM OR IN CONNECTION WITH
+THE SOFTWARE, YOUR USE OF IT, A LINK THIS APP SHOWS, OR YOUR USE OF
+KNULLI, BATOCERA, THEIR GUIDES, THEIR RELEASES, OR A REFLASH OR MAJOR
+UPDATE YOU CHOOSE TO PERFORM. THIS INCLUDES LOST SAVES, LOST ROMS, LOST
+SETTINGS, A CARD THAT NO LONGER BOOTS, DATA LOSS, LOSS OF PROFITS, AND
+ANY FAILURE OR CHANGE IN THIRD-PARTY SOFTWARE.
+
+Some places do not allow an exclusion of certain warranties or a limit on
+liability for death, personal injury, or fraud. In those places, this
+license excludes and limits liability only as far as the law allows.
+
+9. If you break this license
+
+If you do not follow this license, your permission to use, copy, modify,
+fork, and distribute the software ends. People who received a copy from you
+and who follow this license keep the permission it gives them.
+
+10. If part of this license cannot be enforced
+
+If a court holds that one part of this license cannot be enforced, the rest
+of it still applies.
+
+11. No other rights
+
+Except for the permissions written here, the copyright holders reserve all
+rights. This license does not limit any right that the law gives you and
+that cannot be waived.

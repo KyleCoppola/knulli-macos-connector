@@ -9,8 +9,11 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "scripts/release-files.txt"
-# Only these four reviewed binary assets may appear in the source release.
+WINDOWS = "windows/release-files.txt"
+# The Windows icon wraps PNG artwork from the original Mac icon.
 ASSETS = {
+    "windows/transfer.png": "3cb7186b854dcee6f1cc50e015ca846bde10884c8f506dfbf4ec145b732e69e0",
+    "windows/Connector.ico": "8f6ad0336a114436178c15f5b835e603ef8ec6a52be673744a57623d50f8b809",
     "docs/help.png": "15cd67c37388a5dfe088abd273676dd6b1fe15ee6de8243d0bb871a2c2b8316c",
     "docs/transfer.png": "05194d5f2b7eb214f20524e873e600e9aacaf37a637d33734def4cea80bfb5c0",
     "packaging/AppIcon.icns": "6d0e280ee60fb72a4e6057ceb62a34aa3801488b3a614154ea11125df47105a5",
@@ -18,6 +21,7 @@ ASSETS = {
 }
 # Scan raw bytes too. Mach-O debug paths can be invisible to the default macOS strings tool.
 PATTERNS = {
+    "Windows profile": rb"[A-Z]:[\\/]+Users[\\/]+[^\\/\s\x00]+[\\/]",
     "local path": rb"/(?:Users|home|var/folders|private/var/folders)/[^/\s\x00]+/",
     "email": rb"[\w.+-]+@(?!2x\.png\b)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b",
     "SSH key": rb"ssh-(?:rsa|ed25519)\s+[A-Za-z0-9+/]{32,}",
@@ -60,14 +64,25 @@ def read_input(name):
     return data
 
 
-def source(for_archive=False):
-    names = read_input(MANIFEST).decode().splitlines()
-    require(len(names) == len(set(names)) and set(ASSETS).issubset(names) and MANIFEST in names,
+def manifest(path):
+    names = read_input(path).decode().splitlines()
+    assets = {n for n in ASSETS if n.startswith("windows/") == (path == WINDOWS)}
+    require(len(names) == len(set(names)) and assets.issubset(names) and path in names and "LICENSE" in names,
             "Invalid publication list.")
     for name in names:
         require(re.fullmatch(r"[A-Za-z0-9_./-]+", name) and not Path(name).is_absolute()
-                and ".." not in Path(name).parts and name == str(Path(name)), "Invalid publication path.")
-    expected = set(names)
+                and ".." not in Path(name).parts and name == Path(name).as_posix(), "Invalid publication path.")
+        if name not in (".gitattributes", "LICENSE"):
+            require((name.startswith("windows/") or name == ".github/workflows/windows.yml") ==
+                    (path == WINDOWS), "Wrong platform list for " + name)
+    return names
+
+
+def source(for_archive=False):
+    names = manifest(MANIFEST)
+    # A standalone Mac source ZIP contains no Windows tree. A checkout must always audit both.
+    windows = manifest(WINDOWS) if (ROOT / ".git").exists() or (ROOT / "windows").exists() else []
+    expected = set(names) | set(windows)
     # Prevent SwiftPM from compiling an extra source file that is absent from the ZIP.
     for directory in ("Sources", "Tests"):
         actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*.swift")}
@@ -86,18 +101,15 @@ def source(for_archive=False):
             require(mode in (b"100644", b"100755") and stage == b"0", "Unexpected index entry.")
             require(subprocess.check_output(["git", "cat-file", "blob", digest], cwd=ROOT) ==
                     read_input(name.decode()), "The Git index differs from the reviewed files. Review git diff.")
-    files = {name: read_input(name) for name in names}
+    files = {name: read_input(name) for name in dict.fromkeys(names + windows)}
     require(b".package(" not in files["Package.swift"], "Review Swift dependencies before release.")
-    print(f"Checked {len(files)} source paths, including {len(ASSETS)} approved assets.")
-    return files
+    if windows:
+        require(files["windows/LICENSE.txt"] == files["LICENSE"], "Windows license differs.")
+    print(f"Checked {len(files)} source paths, including {len(set(files) & set(ASSETS))} approved assets.")
+    return files, names, windows
 
 
-def archive(files):
-    dist = ROOT / "dist"
-    dist.mkdir(exist_ok=True)
-    require(dist.resolve() == dist, "Choose a local, unlinked dist folder.")
-    output = Path(tempfile.mkdtemp(prefix="source.", dir=dist))
-    path = output / "KnulliConnector-source.zip"
+def archive(path, files):
     with ZipFile(path, "x") as package:
         for name, data in files.items():
             # Fixed ZIP dates and modes. Never include UID, extended attributes or Finder metadata.
@@ -111,8 +123,19 @@ def archive(files):
             require(not entry.extra and not entry.comment and package.read(entry) == files[entry.filename],
                     "ZIP differs from reviewed source.")
     digest = sha256(path.read_bytes()).hexdigest()
-    (output / "SHA256SUMS").write_text(f"{digest}  {path.name}\n")
     print(path)
+    return f"{digest}  {path.name}\n"
+
+
+def archives(files, mac, windows):
+    dist = ROOT / "dist"
+    dist.mkdir(exist_ok=True)
+    require(dist.resolve() == dist, "Choose a local, unlinked dist folder.")
+    output = Path(tempfile.mkdtemp(prefix="source.", dir=dist))
+    sums = archive(output / "KnulliConnector-source.zip", {n: files[n] for n in mac})
+    if windows:
+        sums += archive(output / "KnulliConnector-Windows-source.zip", {n: files[n] for n in windows})
+    (output / "SHA256SUMS").write_bytes(sums.encode())
 
 
 def check_app(app, files):
@@ -152,9 +175,9 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("check", "app", "archive"))
     parser.add_argument("bundle", nargs="?", type=Path)
     args = parser.parse_args()
-    inputs = source(for_archive=args.action == "archive")
+    inputs, mac, windows = source(for_archive=args.action == "archive")
     if args.action == "archive":
-        archive(inputs)
+        archives(inputs, mac, windows)
     elif args.action == "app":
         require(args.bundle, "Specify a QA app path.")
         check_app(args.bundle, inputs)
