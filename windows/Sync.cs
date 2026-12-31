@@ -135,7 +135,7 @@ The settings folder contains private paths, connection details and keys. Keep it
 OS and Shell
 An OS restore point copies a boot image and available settings, never games or saves. Do not flash it as a disk image. Release checks query GitHub. Updates and rollback are manual. Shell opens an administrator session outside all file protections.
 
-Report issues at https://github.com/KyleCoppola/knulli-macos-connector/issues. Keep private data, screenshots, addresses and filenames out of public reports.";
+Report issues at https://github.com/KyleCoppola/unofficial-knulli-connector/issues. Keep private data, screenshots, addresses and filenames out of public reports.";
             var panel=new DockPanel();
             var reader=Reader((license?"Windows 1.0.0 Preview 1 • Modified December 31, 2026 from the Mac version. Independent project. No warranty.\n\n":guide+"\n\n")+Resource("ConnectorLicense.txt"));
             var search=new TextBox{Padding=new Thickness(7),Margin=new Thickness(0,0,0,9),ToolTip="Search this guide"};

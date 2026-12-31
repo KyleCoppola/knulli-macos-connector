@@ -4,10 +4,10 @@ Choose your desktop edition. Both source previews are independent of KNULLI, Bat
 
 | Desktop | Get started | What you can do |
 | --- | --- | --- |
-| Windows 11 | [Windows build, setup and testing](https://github.com/KyleCoppola/knulli-macos-connector/tree/main/windows) | Browse in two panes, copy over USB or paired Wi-Fi, review two-way sync, create verified save ZIPs and save OS restore points |
+| Windows 11 | [Windows build, setup and testing](https://github.com/KyleCoppola/unofficial-knulli-connector/tree/main/windows) | Browse in two panes, copy over USB or paired Wi-Fi, review two-way sync, create verified save ZIPs and save OS restore points |
 | macOS 14+ | [Mac build and setup](#build-and-run) | Browse, transfer, pair over USB, sync using the menu bar and save OS restore points |
 
-**Windows source preview, modified December 31, 2026.** This Windows port adapts the Mac interface and workflows. The original Swift app remains in `Sources/`. The Windows edition has its own build, tests and release list. USB reads have been tested on an RG34XX. Test writes, pairing and recovery on spare media before trusting either edition with irreplaceable data. No signed Windows download is provided.
+**Windows source preview, modified December 31, 2026.** This Windows port adapts the Mac interface and workflows. The original Swift app remains in `Sources/`. The Windows edition has its own build, tests and release list. USB pairing, verified save backup and Wi-Fi reads have been tested on an RG34XX. Test file writes and recovery on spare media before trusting either edition with irreplaceable data. No signed Windows download is provided.
 
 ## macOS guide
 
@@ -93,7 +93,7 @@ Both screenshots show the app’s own views with synthetic data. No real handhel
 
 ## Feedback
 
-Search [GitHub Issues](https://github.com/KyleCoppola/knulli-macos-connector/issues) first. Under **New issue**, choose **Bug report**, **Setup or usage question** or **Feature request**. Include the app version from **Help → About & license** if relevant. If a transfer put data at risk, pause sync and preserve both copies. There is no need to repeat a risky operation.
+Search [GitHub Issues](https://github.com/KyleCoppola/unofficial-knulli-connector/issues) first. Under **New issue**, choose **Bug report**, **Setup or usage question** or **Feature request**. Include the app version from **Help → About & license** if relevant. If a transfer put data at risk, pause sync and preserve both copies. There is no need to repeat a risky operation.
 
 **Issues, titles and replies are public.** Use fictional examples and summarize errors in your own words. Leave out contact details, usernames, filenames, paths, device identifiers, credentials and attachments. The connector never submits reports automatically.
 

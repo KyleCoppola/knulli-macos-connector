@@ -33,4 +33,4 @@ folder. Preserve your backups, version history and pairing information.
 Removing the program leaves access authorized on the handheld.
 
 Report issues without personal details, paths, keys, addresses or saves.
-https://github.com/KyleCoppola/knulli-macos-connector/issues
+https://github.com/KyleCoppola/unofficial-knulli-connector/issues

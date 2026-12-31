@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>ConnectorPublicRepository</key>
-	<string>https://github.com/KyleCoppola/knulli-macos-connector</string>
+	<string>https://github.com/KyleCoppola/unofficial-knulli-connector</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>NSLocalNetworkUsageDescription</key>

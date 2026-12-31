@@ -1,10 +1,10 @@
 # Unofficial Knulli Connector for Windows
 
-**Windows 1.0.0 Preview 1, modified December 31, 2026.** This edition adapts the [Mac connector](https://github.com/KyleCoppola/knulli-macos-connector) with a native Windows interface and a separate transfer engine. It builds on the Windows USB backup prototype. Independent of KNULLI, Batocera and Anbernic. Provided without warranty under the [non-commercial license](LICENSE.txt).
+**Windows 1.0.0 Preview 1, modified December 31, 2026.** This edition adapts the [Mac connector](https://github.com/KyleCoppola/unofficial-knulli-connector) with a native Windows interface and a separate transfer engine. It builds on the Windows USB backup prototype. Independent of KNULLI, Batocera and Anbernic. Provided without warranty under the [non-commercial license](LICENSE.txt).
 
 ![Windows File Transfer with synthetic data and a handheld folder selected for copying](transfer.png)
 
-**Start with a read-only save ZIP.** USB device detection, card selection, listing, file reads and checksum-verified save backup have been exercised on Windows 11 with an RG34XX. The screenshot uses synthetic folders. Pairing and SSH reads have also been tested with a simulated device. Test writes, OS restore points and recovery on spare media. Keep a separate, known-good backup.
+**Start with a read-only save ZIP.** USB device detection, card selection, listing, file reads and checksum-verified save backup have been exercised on Windows 11 with an RG34XX. The screenshot uses synthetic folders. Pairing over USB preserved the existing authorizations on a test RG34XX. Wi-Fi reads and reconnect passed with strict SSH host verification. The save checksums read over Wi-Fi matched the USB backup. A simulated device also tested rejection of a changed host key. Test writes, OS restore points and recovery on spare media. Keep a separate, known-good backup.
 
 ## Portable preview
 
@@ -67,4 +67,4 @@ Tests run on generated fixtures, including a simulated USB process. No live devi
 - **Remove access** — In the matching `pair-…` folder, compare the type and full public key from `id_ed25519.pub` with the entry in the handheld administrator's `.ssh/authorized_keys`. Remove only that matching entry using a trusted administrative tool. Preserve other computers' entries. Verify that Remote can no longer connect. Keep the private key secret.
 - **Upgrade or remove** — Choose Quit from the tray and preserve backups, hidden history and settings. Extract a new version separately. Removing the app folder leaves settings and device authorizations in place. Revoke access first if retiring this PC.
 
-The app has no analytics or automatic firmware installation. The explicit OS release check contacts GitHub. ADB, Windows and OpenSSH can retain local state. For support, use [Issues](https://github.com/KyleCoppola/knulli-macos-connector/issues) with fictional examples. For security reports use **Security → Report a vulnerability** if available. Otherwise request a private channel without disclosing the problem publicly.
+The app has no analytics or automatic firmware installation. The explicit OS release check contacts GitHub. ADB, Windows and OpenSSH can retain local state. For support, use [Issues](https://github.com/KyleCoppola/unofficial-knulli-connector/issues) with fictional examples. For security reports use **Security → Report a vulnerability** if available. Otherwise request a private channel without disclosing the problem publicly.
