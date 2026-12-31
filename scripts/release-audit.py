@@ -12,7 +12,7 @@ MANIFEST = "scripts/release-files.txt"
 WINDOWS = "windows/release-files.txt"
 # The Windows icon wraps PNG artwork from the original Mac icon.
 ASSETS = {
-    "windows/transfer.png": "3cb7186b854dcee6f1cc50e015ca846bde10884c8f506dfbf4ec145b732e69e0",
+    "windows/transfer.png": "b2c8b8d23b12379ce0514a52cc16ee13a97bea2a0d7e1a83d109f55554b26827",
     "windows/Connector.ico": "8f6ad0336a114436178c15f5b835e603ef8ec6a52be673744a57623d50f8b809",
     "docs/help.png": "15cd67c37388a5dfe088abd273676dd6b1fe15ee6de8243d0bb871a2c2b8316c",
     "docs/transfer.png": "05194d5f2b7eb214f20524e873e600e9aacaf37a637d33734def4cea80bfb5c0",
@@ -41,8 +41,15 @@ def require(condition, message):
 
 
 def scan(name, data):
-    for label, pattern in RULES:
-        require(not pattern.search(data), f"Review {label} in {name}.")
+    # Managed strings and Windows resources can begin at either byte offset.
+    variants = [data]
+    if b"\0" in data:
+        for endian in ("utf-16-le", "utf-16-be"):
+            for start in (0, 1):
+                variants.append(data[start:].decode(endian, "replace").encode("ascii", "replace"))
+    for value in variants:
+        for label, pattern in RULES:
+            require(not pattern.search(value), f"Review {label} in {name}.")
     for prefix in ("/" + "Users/", "/var/" + "folders/", str(Path.home()) + "/"):
         for encoding in ("utf-16-le", "utf-16-be", "utf-8"):
             require(prefix.encode(encoding) not in data, f"Local path in {name}.")
@@ -89,16 +96,19 @@ def source(for_archive=False):
         require(actual == {n for n in names if n.startswith(directory + "/") and n.endswith(".swift")},
                 f"Review the Swift files in {directory} against {MANIFEST}.")
     if for_archive and (ROOT / ".git").exists():
-        entries = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT)
+        entries = subprocess.check_output(["git", "ls-files", "-c", "-z"], cwd=ROOT)
         git_files = {p.decode() for p in entries.split(b"\0") if p}
         require(git_files == expected, "Git paths differ from the publication list. Review git status locally.")
+        require(not subprocess.check_output(["git", "ls-files", "-o", "--exclude-standard", "-z"], cwd=ROOT),
+                "Review untracked files before packaging.")
         # A staged blob may be older than the reviewed working file.
         for line in subprocess.check_output(["git", "ls-files", "-s", "-z"], cwd=ROOT).split(b"\0"):
             if not line:
                 continue
             header, name = line.split(b"\t", 1)
             mode, digest, stage = header.split()
-            require(mode in (b"100644", b"100755") and stage == b"0", "Unexpected index entry.")
+            require(mode == (b"100755" if name.endswith(b".sh") else b"100644") and stage == b"0",
+                    "Unexpected index entry or executable mode.")
             require(subprocess.check_output(["git", "cat-file", "blob", digest], cwd=ROOT) ==
                     read_input(name.decode()), "The Git index differs from the reviewed files. Review git diff.")
     files = {name: read_input(name) for name in dict.fromkeys(names + windows)}

@@ -19,8 +19,5 @@ jobs:
           dotnet build windows/tests/OfflineTests.csproj -c Release -p:NativeTests=true --warnaserror
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & .\windows\tests\bin\Release\net48\OfflineTests.exe
-      - name: Build the Windows app from the reviewed ZIP
-        run: |
-          $zip = Get-ChildItem dist -Recurse -Filter KnulliConnector-Windows-source.zip
-          Expand-Archive -LiteralPath $zip.FullName -DestinationPath dist/clean
-          dotnet build dist/clean/windows/KnulliConnector.csproj -c Release --warnaserror
+      - name: Build and check the portable ZIP from reviewed sources
+        run: python -I windows/package.py

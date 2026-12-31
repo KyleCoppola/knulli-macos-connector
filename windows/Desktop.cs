@@ -26,6 +26,7 @@ namespace KnulliPreview {
         PcFiles pc;
         Handheld device;
         string here="",there="",cutPath,cutSide;
+        Item cutItem;
         Files cutStore;
         CancellationTokenSource running;
         bool quit,approved,loading;
@@ -167,8 +168,7 @@ namespace KnulliPreview {
             var d=new Microsoft.Win32.OpenFileDialog{Title="Choose Google's Windows Platform-Tools",Filter="Android Debug Bridge|adb.exe",CheckFileExists=true};
             string app=AppDomain.CurrentDomain.BaseDirectory;
             string sdk=Environment.GetEnvironmentVariable("ANDROID_HOME")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Android","Sdk");
-            foreach(var file in new[]{settings.Adb,Path.Combine(app,"platform-tools","adb.exe"),Path.Combine(sdk,"platform-tools","adb.exe"),
-                Path.Combine(app,"..","local-tools","platform-tools","adb.exe")}){
+            foreach(var file in new[]{settings.Adb,Path.Combine(app,"platform-tools","adb.exe"),Path.Combine(sdk,"platform-tools","adb.exe")}){
                 if(!File.Exists(file))continue;
                 d.InitialDirectory=Path.GetDirectoryName(Path.GetFullPath(file));d.FileName="adb.exe";break;
             }
@@ -184,6 +184,7 @@ namespace KnulliPreview {
         }
         void Connect(bool wifi){
             if(!wifi&&!File.Exists(settings.Adb)){ChooseTool();return;}
+            if(wifi&&string.IsNullOrEmpty(settings.Pair))settings.Pair=Connection.OnlyPair(home);
             if(wifi&&!Directory.Exists(settings.Pair)){Status("Pair over USB first, under Backup / Sync.");Tab(false);return;}
             Job("Checking the connection…",async t=>{
                 Disconnect();
@@ -351,7 +352,7 @@ namespace KnulliPreview {
             if((action=="Cut"||action=="Rename")&&selected.Length!=1)return;
             string dir=local?here:there;
             string name="";
-            if(action=="Cut"){cutStore=side;cutPath=selected[0].Path;cutSide=local?"PC":"handheld";Status("Cut on "+cutSide+". Paste into a folder on the same side.");return;}
+            if(action=="Cut"){cutStore=side;cutItem=selected[0];cutPath=cutItem.Path;cutSide=local?"PC":"handheld";Status("Cut on "+cutSide+". Paste into a folder on the same side.");return;}
             if(action=="Paste"){
                 if(cutStore!=side){Status("Cut and paste stay on one side. Use an arrow to copy across.");return;}
                 name=cutPath.Split('/').Last();
@@ -363,9 +364,10 @@ namespace KnulliPreview {
             string target=Item.Join(dir,name);
             string origin=action=="Paste"?cutPath:selected.Length>0?selected[0].Path:"";
             if(action=="Delete"&&!Confirm("Move to trash on "+(local?"this PC":"the handheld")+"?",
-                "Selected items and their contents will move to hidden .knulli-trash- names in their current folders. They can be recovered by renaming them.\n\n"+
+                selected.Length+" selected in "+side.Root+"\nItems and their contents will move to hidden .knulli-trash- names in their current folders. Recover by renaming to unused names.\n\n"+
                 string.Join("\n",selected.Select(i=>i.Path)),"Move to trash"))return;
-            if(!local&&action!="Delete"&&!Confirm("Change the handheld?",action+"   "+origin+"\nDestination   "+target,"Apply"))return;
+            if(!local&&action!="Delete"&&!Confirm("Change the handheld?",side.Root+"\n"+action+"   "+origin+"\nDestination   "+target,"Apply"))return;
+            var moving=action=="Paste"?cutItem:selected.FirstOrDefault();
             Job("Updating folder…",async t=>{
                 await Task.Run(()=>{
                     if(action=="Delete"){
@@ -378,6 +380,7 @@ namespace KnulliPreview {
                         if(side.Lookup(target,t)!=null)throw new Stop("Name already exists.");
                         if(action=="New")side.Make(target,t);
                         else{
+                            if(moving==null||!moving.Same(side.Lookup(origin,t)))throw new Stop("Selection changed. Refresh the folder first.");
                             if(target.StartsWith(origin+"/",StringComparison.OrdinalIgnoreCase))throw new Stop("Cannot move a folder into itself.");
                             side.Move(origin,target,t);
                         }

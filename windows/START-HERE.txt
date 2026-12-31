@@ -1,0 +1,36 @@
+Unofficial Knulli Connector for Windows 1.0.0 Preview 1
+Windows 11 x64 • .NET Framework 4.8 or later • portable, unsigned
+
+Modified December 31, 2026 from the Mac version. This independent project
+has no affiliation with KNULLI, Batocera or Anbernic. Non-commercial use
+only. Provided without warranty. Read LICENSE.txt before using it.
+
+1. Check the ZIP's SHA-256 against SHA256SUMS from the release. Extract
+   everything to a new local folder. Keep Windows security enabled.
+   If the program is blocked, stop. The matching source ZIP is in Source.
+   Its windows/README.md explains how to build and test the app.
+
+2. Run KnulliConnector.exe without administrator rights. Press F1 for Help.
+   Obtain a trusted Windows ADB installation separately. Google's download
+   and terms are at https://developer.android.com/tools/releases/platform-tools.
+   Keep the companion files together. No ADB, driver or firmware is included.
+
+3. Close games. Connect one awake handheld in ADB mode over USB, choose
+   adb.exe and check the active card. Start with Save ZIP for a read-only
+   backup. Preview the whole folder. Save to a short, private local path
+   and keep another verified copy. Ignore incomplete .partial files.
+
+4. File Transfer can write to either side. Sync copies missing files BOTH
+   ways, even with replacements off. Review every proposed change. Test
+   writes and recovery on spare media first. Never flash an OS restore point.
+
+5. Optional Wi-Fi pairing requires Windows OpenSSH Client and a trusted
+   network. It grants this PC administrator access on the handheld. Keep
+   %LOCALAPPDATA%\KnulliConnector private. See Help for revocation steps.
+
+To remove the app, quit from the tray and remove only the extracted program
+folder. Preserve your backups, version history and pairing information.
+Removing the program leaves access authorized on the handheld.
+
+Report issues without personal details, paths, keys, addresses or saves.
+https://github.com/KyleCoppola/knulli-macos-connector/issues

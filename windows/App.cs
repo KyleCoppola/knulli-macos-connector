@@ -10,6 +10,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Unofficial Knulli Connector")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyInformationalVersion("1.0.0-preview.1")]
 
 namespace KnulliPreview {
     sealed class Window : Form {
@@ -80,7 +81,7 @@ namespace KnulliPreview {
                 title.Controls.Add(new PictureBox{Image=logo.ToBitmap(),Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,Margin=new Padding(0,2,4,2)},0,0);
             var heading=Stack(38,28);
             heading.Controls.Add(Line("Unofficial Knulli Connector",18,Ink,true),0,0);
-            heading.Controls.Add(Line("Windows preview 0.2.0    /    Read-only USB backup",10,Muted),0,1);
+            heading.Controls.Add(Line("Windows 1.0.0 Preview 1    /    Read-only USB backup",10,Muted),0,1);
             title.Controls.Add(heading,1,0);
             title.Controls.Add(ButtonFor("help","Help",(s,e)=>ShowDocument("Help",HelpText)),2,0);
             title.Controls.Add(ButtonFor("license","License",(s,e)=>{
@@ -294,7 +295,7 @@ namespace KnulliPreview {
                 dialog.Shown+=(s,e)=>body.Select(0,0);dialog.ShowDialog(this);
             }
         }
-        const string HelpText=@"Unofficial Knulli Connector   /   Windows USB preview 0.2.0
+        const string HelpText=@"Unofficial Knulli Connector   /   Windows 1.0.0 Preview 1
 Modified December 31, 2026. This Windows edition is separate from the original Mac app. No affiliation with KNULLI, Batocera or Anbernic. No warranty.
 
 1. Get Android SDK Platform-Tools for Windows from Google at https://developer.android.com/tools/releases/platform-tools and extract the complete folder locally. Select its adb.exe. Only choose a trusted copy. Review License before accepting.

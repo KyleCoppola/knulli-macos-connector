@@ -25,3 +25,10 @@ TestResults/
 adbkey*
 known_hosts*
 platform-tools/
+settings.json
+settings.json.*
+pair-*/
+paired_host
+id_ed25519*
+id_rsa*
+.knulli-*

@@ -1,10 +1,14 @@
 # Unofficial Knulli Connector for Windows
 
-**Windows 1.0 source preview, modified December 31, 2026.** This edition adapts the [Mac connector](https://github.com/KyleCoppola/knulli-macos-connector) with a native Windows interface and a separate transfer engine. It builds on the Windows USB backup prototype. Independent of KNULLI, Batocera and Anbernic. Provided without warranty under the [non-commercial license](LICENSE.txt).
+**Windows 1.0.0 Preview 1, modified December 31, 2026.** This edition adapts the [Mac connector](https://github.com/KyleCoppola/knulli-macos-connector) with a native Windows interface and a separate transfer engine. It builds on the Windows USB backup prototype. Independent of KNULLI, Batocera and Anbernic. Provided without warranty under the [non-commercial license](LICENSE.txt).
 
 ![Windows File Transfer with synthetic data and a handheld folder selected for copying](transfer.png)
 
-**Start with a read-only save ZIP.** USB device detection, card selection, listing, file reads and checksum-verified save backup have been exercised on Windows 11 with an RG34XX. The screenshot uses synthetic folders. Pairing, remote transfers, device writes, OS restore points and actual recovery still need testing on disposable hardware. Keep a separate, known-good backup.
+**Start with a read-only save ZIP.** USB device detection, card selection, listing, file reads and checksum-verified save backup have been exercised on Windows 11 with an RG34XX. The screenshot uses synthetic folders. Pairing and SSH reads have also been tested with a simulated device. Test writes, OS restore points and recovery on spare media. Keep a separate, known-good backup.
+
+## Portable preview
+
+The target is Windows 11 x64 with .NET Framework 4.8 or later. For a portable ZIP, compare `Get-FileHash -Algorithm SHA256 .\Knulli-Connector-1.0.0-preview.1-Windows-x64.zip` with the accompanying `SHA256SUMS`. Extract to a new local folder. Read `START-HERE.txt` and the license. Run `KnulliConnector.exe` as a normal user. Keep Windows security enabled. A checksum checks file integrity. It does not identify the publisher. If Windows blocks this unsigned preview, stop and review the source before building it yourself.
 
 ## Build and run
 
@@ -18,7 +22,9 @@ dotnet build .\KnulliConnector.csproj -c Release --warnaserror
 .\bin\Release\net48\KnulliConnector.exe
 ```
 
-The first restore uses Microsoft's .NET Framework 4.8 reference assemblies 1.0.3 from NuGet for compilation. Leave the EXE and EXE.config together. Builds are unsigned. Leave security enabled. There is no installer, ADB distribution, driver or handheld content in the source archive.
+The first restore uses [Microsoft's .NET Framework 4.8 reference assemblies 1.0.3](https://www.nuget.org/packages/Microsoft.NETFramework.ReferenceAssemblies.net48/1.0.3) from NuGet for compilation. The app restore verifies the version and content hash in `packages.lock.json`. Leave the EXE and EXE.config together. The app uses the installed Windows framework, fonts and symbols. The icon uses artwork from the original connector project. No installer, runtime, fonts, ADB, driver, third-party logo or handheld content is included.
+
+Maintainers with a full, reviewed checkout and Python 3.9+ can run `python -I windows/package.py` from the repository root. The script checks the staged files, builds a fresh extracted source tree and writes two unsigned ZIPs and a checksum file in a new folder under `dist`. It never uploads anything. Run both test commands on the extracted source and inspect the finished ZIP separately. The Windows-only source ZIP can build the executable without the shared repository packaging tools.
 
 ## Connect and back up
 
@@ -52,3 +58,13 @@ Pair only on a trusted network. Use Windows OpenSSH Client, enable [SSH on the h
 **Save OS restore point** reads the boot image and available settings over USB. Keep settings private. This is not a card image. Never flash it. **Check for OS update** looks for matching release assets on GitHub. Check board, variant, date and [KNULLI instructions](https://knulli.org/guides/major-updates/) yourself. Installation and rollback stay manual.
 
 Tests run on generated fixtures, including a simulated USB process. No live device or network login is required. The [Windows publication list](release-files.txt) includes the corresponding sources and reviewed artwork. Keep credentials, paths, device identifiers, screenshots of personal data, logs, saves, staging files and backups out of Git and public reports.
+
+## Troubleshooting and removal
+
+- **No handheld** — Check the data cable, ADB mode and trusted Platform-Tools installation. Disconnect extra targets. Avoid unverified drivers. Selecting another ADB executable runs it with your Windows permissions.
+- **Wi-Fi unavailable** — Check that SSH is enabled on a trusted network. After an address change, connect the same handheld by USB and use Pair over USB to review the new address. The current matching profile reuses its key. Stop and verify any changed host key independently.
+- **Storage or transfer errors** — Stop other writers, verify the card and allow space for the staged copy and history. Keep original and partial files apart. Verify a recovery copy before trying again. A settings or system backup can contain network credentials.
+- **Remove access** — In the matching `pair-…` folder, compare the type and full public key from `id_ed25519.pub` with the entry in the handheld administrator's `.ssh/authorized_keys`. Remove only that matching entry using a trusted administrative tool. Preserve other computers' entries. Verify that Remote can no longer connect. Keep the private key secret.
+- **Upgrade or remove** — Choose Quit from the tray and preserve backups, hidden history and settings. Extract a new version separately. Removing the app folder leaves settings and device authorizations in place. Revoke access first if retiring this PC.
+
+The app has no analytics or automatic firmware installation. The explicit OS release check contacts GitHub. ADB, Windows and OpenSSH can retain local state. For support, use [Issues](https://github.com/KyleCoppola/knulli-macos-connector/issues) with fictional examples. For security reports use **Security → Report a vulnerability** if available. Otherwise request a private channel without disclosing the problem publicly.

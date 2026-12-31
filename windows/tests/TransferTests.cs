@@ -17,8 +17,26 @@ namespace KnulliPreview {
             Reject(()=>Handheld.ParseList("","l\01\0100\0link\0",true));
             Reject(()=>Handheld.ParseList("","f\01\0100\0file",true));
             Reject(()=>Handheld.ParseList("","f\01\0100\0abc/file\0",false));
-            foreach(string n in new[]{"../x","a/b/../../escape",".hidden","system/ssh/key","file:stream","a/CON","x\\bad","authorized_keys"})
+            foreach(string n in new[]{"../x","a/b/../../escape",".hidden","system/ssh/key","file:stream","a/CON","x\\bad","authorized_keys",
+                "KnulliConnector/settings.json","sub/knulliconnector/pair-a/address","id_ed25519.pub","paired_host","id_ecdsa"})
                 Reject(()=>pc.Full(n));
+            foreach(string folder in new[]{"KnulliConnector/pair-a","sub/.ssh","ssh"})
+                Reject(()=>new PcFiles(Directory.CreateDirectory(Path.Combine(dir,folder)).FullName));
+            foreach(string ip in new[]{"127.0.0.1","1.2.3","1.2.3.4 -o","0.0.0.0","224.0.0.1","::1"})
+                Reject(()=>Connection.Address(ip));
+            Check(Connection.Address("192.0.2.1")=="192.0.2.1");
+            Reject(()=>Transfers.CheckSpace(50,51,0));
+            Reject(()=>Transfers.CheckSpace(50,38,20));
+            Reject(()=>Transfers.CheckSpace(long.MaxValue,long.MaxValue,1));
+            Transfers.CheckSpace(50,30,20);
+            string appdata=Directory.CreateDirectory(Path.Combine(dir,"profiles")).FullName;
+            Check(Connection.OnlyPair(appdata)=="");
+            foreach(char c in "ab"){
+                string pair=Directory.CreateDirectory(Path.Combine(appdata,"pair-"+new string(c,32))).FullName;
+                File.WriteAllText(Path.Combine(pair,"verified"),"");
+                Check(Connection.OnlyPair(appdata)==(c=='a'?pair:""));
+                Reject(()=>new Connection(pair));
+            }
             Check(Handheld.Q("bob's $data")=="'bob'\\''s $data'");
             Check(Transfers.Plan(new[]{Fixture("a")},new[]{Fixture("a",5,41)},false).Count==0);
             Check(Transfers.Plan(new[]{Fixture("a")},new[]{Fixture("a",6,41)},true).Single().Hold);

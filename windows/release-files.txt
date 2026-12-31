@@ -13,9 +13,12 @@ windows/Handheld.cs
 windows/KnulliConnector.csproj
 windows/LICENSE.txt
 windows/README.md
+windows/START-HERE.txt
 windows/Sync.cs
 windows/Tests.cs
 windows/Usb.cs
+windows/package.py
+windows/packages.lock.json
 windows/release-files.txt
 windows/tests/OfflineTests.csproj
 windows/tests/TransferTests.cs

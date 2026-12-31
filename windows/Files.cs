@@ -29,7 +29,8 @@ namespace KnulliPreview {
         public static string Key(string path){return path.Normalize(NormalizationForm.FormC).ToUpperInvariant();}
         public static bool Private(string path) {
             return path.Split('/').Any(p=>p.StartsWith(".",StringComparison.Ordinal)||
-                new[]{"SSH","KNULLI-CONNECTOR","AUTHORIZED_KEYS","THUMBS.DB","ID_RSA","ID_ED25519"}.Contains(p.ToUpperInvariant()));
+                new[]{"SSH","KNULLI-CONNECTOR","KNULLICONNECTOR","AUTHORIZED_KEYS","THUMBS.DB",
+                    "ID_RSA","ID_ED25519","ID_ECDSA","ID_DSA","ID_RSA.PUB","ID_ED25519.PUB","PAIRED_HOST"}.Contains(p.ToUpperInvariant()));
         }
         public static void Validate(string path) {
             Backup.ValidateRelative(path);
@@ -74,8 +75,14 @@ namespace KnulliPreview {
     }
 
     sealed class PcFiles : Files {
+        internal static bool PrivateRoot(string root){
+            return Path.GetFullPath(root).Split(Path.DirectorySeparatorChar).Any(name=>
+                name.Equals("KnulliConnector",StringComparison.OrdinalIgnoreCase)||
+                name.Equals(".ssh",StringComparison.OrdinalIgnoreCase)||
+                name.Equals("ssh",StringComparison.OrdinalIgnoreCase));
+        }
         public PcFiles(string root):base(System.IO.Path.GetFullPath(root),false){
-            if(!Backup.LocalDirectory(Root))throw new Stop("Choose a local folder on a fixed drive without links.");
+            if(!Backup.LocalDirectory(Root)||PrivateRoot(Root))throw new Stop("Choose a local folder outside SSH and Connector settings, without links.");
         }
         public string Full(string path) {
             if(path=="")return Root;
@@ -163,10 +170,15 @@ namespace KnulliPreview {
         public bool ToDevice,Hold;
         public string Target;
         public string Summary { get { return (Hold?"Hold":ToDevice?"PC → handheld":"Handheld → PC")+
-            (Old==null?"":Hold?"  •  conflict":"  •  replace")+"     "+Target+"     "+File.Info; } }
+            (Old==null?"":Hold?"  •  conflict":"  •  replace older copy")+"     "+
+            (File.Path==Target?Target:File.Path+" → "+Target)+"     "+File.Info; } }
     }
 
     static class Transfers {
+        internal static void CheckSpace(long free,long incoming,long history){
+            if(free<0||incoming<0||history<0||incoming>free||history>free-incoming)
+                throw new Stop("Insufficient free space for this copy and its recovery history. Keep existing files and free space before retrying.");
+        }
         static Dictionary<string,Item> Map(IEnumerable<Item> items,Dictionary<string,string> spellings) {
             var result=new Dictionary<string,Item>();
             foreach(var file in items){
@@ -223,6 +235,9 @@ namespace KnulliPreview {
         public static void Run(PcFiles pc,Files device,List<Change> plan,string deviceId,CancellationToken token,Action<string,int> progress) {
             string run=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss",CultureInfo.InvariantCulture)+"-"+Guid.NewGuid().ToString("N").Substring(0,8);
             var actions=plan.Where(c=>!c.Hold).ToArray();
+            long downloads=actions.Where(c=>!c.File.Folder&&!c.ToDevice).Sum(c=>c.File.Size);
+            long historyBytes=actions.Where(c=>c.Old!=null).Sum(c=>c.Old.Size);
+            CheckSpace(new DriveInfo(Path.GetPathRoot(pc.Root)).AvailableFreeSpace,downloads,historyBytes);
             var made=new HashSet<string>();
             for(int i=0;i<actions.Length;i++){
                 var job=actions[i];

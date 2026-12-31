@@ -77,6 +77,7 @@ namespace KnulliPreview {
             var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,14,0,0)};
             DockPanel.SetDock(row,Dock.Bottom);wrap.Children.Add(row);
             var close=new Button{Content=cancel,IsCancel=true};row.Children.Add(close);
+            frame.Loaded+=(s,e)=>close.Focus();
             close.Click+=(s,e)=>frame.DialogResult=false;
             if(ok!=null){
                 var accept=new Button{Content=ok,Background=orange,Foreground=dark};
@@ -110,7 +111,7 @@ namespace KnulliPreview {
             return Dialog("Review transfers",Reader(text),up+down>0?"Confirm copies":null, "Cancel").ShowDialog()==true&&up+down>0;
         }
         bool Help(bool license){
-            const string guide=@"Unofficial Knulli Connector • Windows 1.0 source preview
+            const string guide=@"Unofficial Knulli Connector • Windows 1.0.0 Preview 1
 Modified December 31, 2026. This Windows edition adapts the Mac app. Independent of KNULLI, Batocera and Anbernic. No warranty.
 
 USB
@@ -126,14 +127,17 @@ History
 File sizes and timestamps within two seconds may hide changes. Check both clocks. Replacements require permission and save previous copies to .knulli-versions on the PC. Disable automatic sync before recovering. Copy the old file elsewhere and verify it on disposable storage. Cancel leaves completed files intact and can leave private partial files. Never restore from partial files.
 
 Wi-Fi
-Pair over USB only on a trusted network with SSH enabled. This adds a Windows public key granting administrator access. The private key and pinned host identity stay on this PC under LocalAppData\KnulliConnector. Changes to the address or host key require pairing again. Replacing or deleting PC settings does not revoke access. Remove only the matching authorized key on the device to revoke it.
+Pair over USB only on a trusted network with SSH enabled. This adds a Windows public key granting administrator access. The private key and pinned host identity stay on this PC under %LOCALAPPDATA%\KnulliConnector. Review address changes over USB. Stop if the host key changes. To revoke access, compare the full key in the matching pair folder's id_ed25519.pub with the handheld's authorized_keys. Remove only that entry. Deleting PC settings leaves device access authorized.
+
+Privacy and removal
+The settings folder contains private paths, connection details and keys. Keep it out of shared folders and reports. Quit from the tray before updating or removing the extracted app. Keep your backups and history. Revoke Wi-Fi access before discarding any keys. Leave Windows security enabled.
 
 OS and Shell
 An OS restore point copies a boot image and available settings, never games or saves. Do not flash it as a disk image. Release checks query GitHub. Updates and rollback are manual. Shell opens an administrator session outside all file protections.
 
 Report issues at https://github.com/KyleCoppola/knulli-macos-connector/issues. Keep private data, screenshots, addresses and filenames out of public reports.";
             var panel=new DockPanel();
-            var reader=Reader((license?"":guide+"\n\n")+Resource("ConnectorLicense.txt"));
+            var reader=Reader((license?"Windows 1.0.0 Preview 1 • Modified December 31, 2026 from the Mac version. Independent project. No warranty.\n\n":guide+"\n\n")+Resource("ConnectorLicense.txt"));
             var search=new TextBox{Padding=new Thickness(7),Margin=new Thickness(0,0,0,9),ToolTip="Search this guide"};
             search.TextChanged+=(s,e)=>{int pos=reader.Text.IndexOf(search.Text,StringComparison.OrdinalIgnoreCase);if(pos>=0){
                 reader.Select(pos,search.Text.Length);reader.ScrollToLine(reader.GetLineIndexFromCharacterIndex(pos));}};
@@ -162,7 +166,7 @@ Report issues at https://github.com/KyleCoppola/knulli-macos-connector/issues. K
                 if(device==null){Status("Connect first so the folder belongs to the correct handheld and card.");return;}
                 var folder=PickFolder();if(folder==null)return;
                 try{
-                    if(!Backup.LocalDirectory(folder)||folder.Length>135)throw new IOException();
+                    if(!Backup.LocalDirectory(folder)||PcFiles.PrivateRoot(folder)||folder.Length>135)throw new IOException();
                     if(settings.Profiles.Any(p=>p.Key!=Scope&&string.Equals(p.Value.Folder,folder,StringComparison.OrdinalIgnoreCase)))
                         throw new IOException();
                     settings.Active.Folder=folder;Label("BackupPath").Text=folder;Label("BackupPath").ToolTip=folder;
@@ -184,10 +188,10 @@ Report issues at https://github.com/KyleCoppola/knulli-macos-connector/issues. K
             });
             Click("Pair",()=>{
                 string address=Prompt("Handheld Wi-Fi IPv4 address","");if(address==null)return;
-                if(!Confirm("Grant this PC administrator access?","Use trusted Wi-Fi only. This adds a Windows SSH public key to the USB handheld and pins its host key for "+address+
+                if(!Confirm("Grant this PC administrator access?","Use trusted Wi-Fi only. This adds or reauthorizes a Windows SSH public key on the USB handheld and pins its host key for "+address+
                     ". An existing authorization stays in place. To revoke access remove the matching authorized key on the handheld.","Pair over USB"))return;
                 Job("Verifying the host key over USB…",async t=>{
-                    string folder=await Task.Run(()=>device.Link.Pair(address,home,t),t);
+                    string folder=await Task.Run(()=>device.Link.Pair(address,home,t,settings.Pair),t);
                     settings.Pair=folder;SaveSettings();
                     Status("Windows key authorized. Checking the pinned Wi-Fi connection…");
                     try{await Task.Run(()=>new Handheld(new Connection(folder),"/userdata",t),t);Status("Wi-Fi verified. Use Remote to switch.");}
@@ -202,7 +206,9 @@ Report issues at https://github.com/KyleCoppola/knulli-macos-connector/issues. K
         }
         static async Task<string> Updates(string board,string installed,CancellationToken token){
             var names=new List<string>();
-            using(var http=new HttpClient()){
+            using(var http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false})){
+                http.MaxResponseContentBufferSize=12000000;
+                http.Timeout=TimeSpan.FromSeconds(20);
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("KnulliConnectorWindows/1.0");
                 foreach(string repo in new[]{"knulli-linux","distribution"}){
                     using(var response=await http.GetAsync("https://api.github.com/repos/knulli-cfw/"+repo+"/releases?per_page=20",token)){

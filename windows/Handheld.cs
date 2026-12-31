@@ -51,7 +51,7 @@ namespace KnulliPreview {
         }
         void CheckWrite(string name,CancellationToken token) {
             Item.Validate(name);
-            if(name=="system"||name=="saves"||name=="roms"||name=="bios")
+            if(new[]{"system","saves","roms","bios"}.Contains(name,StringComparer.OrdinalIgnoreCase))
                 throw new Stop("Top-level library folders are protected.");
             if(Link.Cable!=null)Link.Cable.Check(token);
         }
@@ -94,7 +94,11 @@ namespace KnulliPreview {
             CheckWrite(name,token);
             string target=Q(Abs(name)),stage=Abs(Item.Parent(name))+"/.knulli-partial-"+Guid.NewGuid().ToString("N");
             string temp=Q(stage);
-            Link.Read(Guard(name)+" && test ! -e "+temp+" && test ! -L "+temp,token);
+            string space=Link.Read(Guard(name)+" && test ! -e "+temp+" && test ! -L "+temp+
+                " && df -Pk "+Q(Abs(Item.Parent(name)))+" | awk 'END{print $4}'",token);
+            long kib;
+            if(!long.TryParse(space.Trim(),out kib)||kib<0||kib>long.MaxValue/1024)throw new Stop("Could not verify free space on the handheld.");
+            Transfers.CheckSpace(kib*1024,new FileInfo(local).Length,0);
             Link.Send(local,stage,token);
             if(Digest(Link.Read(Guard(name)+" && test ! -L "+temp+" && sha256sum "+temp,token))!=digest)
                 throw new Stop("The staged upload did not match. The original is unchanged.");

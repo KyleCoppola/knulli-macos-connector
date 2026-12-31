@@ -125,10 +125,41 @@ namespace KnulliPreview {
             frame.Width=1250;frame.Height=798;frame.Show();
             Check(!model.UI<System.Windows.Controls.Button>("Upload").IsEnabled);
             Check(!model.UI<System.Windows.Controls.Button>("Shell").IsEnabled);
+            foreach(string command in new[]{"RunSync","SaveZip","Pair","DeviceDelete","RestorePoint"})
+                Check(!model.UI<System.Windows.Controls.Button>(command).IsEnabled);
+            Check(model.UI<System.Windows.Controls.ComboBox>("Trigger").SelectedIndex==0);
+            Check(model.UI<System.Windows.Controls.CheckBox>("Replace").IsChecked!=true);
+            Check(model.UI<System.Windows.Controls.CheckBox>("PreferWifi").IsChecked!=true);
+            var choices=model.UI<System.Windows.Controls.Primitives.UniformGrid>("Choices");
+            Check((string)choices.Children.OfType<System.Windows.Controls.CheckBox>().Single(c=>c.IsChecked==true).Tag=="saves");
+            if(Environment.UserInteractive){
+                bool guide=false;
+                frame.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,new Action(()=>{
+                    var dialog=frame.OwnedWindows.Cast<System.Windows.Window>().Single();
+                    try{
+                        var panel=(System.Windows.Controls.DockPanel)dialog.Content;
+                        var boxes=panel.Children.OfType<System.Windows.Controls.DockPanel>().Single()
+                            .Children.OfType<System.Windows.Controls.TextBox>().ToArray();
+                        boxes[0].Text="administrator access";
+                        guide=boxes[1].IsReadOnly&&boxes[1].SelectedText=="administrator access"&&
+                            boxes[1].Text.Contains("1.0.0 Preview 1")&&boxes[1].Text.Contains("Non-Commercial License");
+                    }finally{dialog.Close();}
+                }));
+                model.UI<System.Windows.Controls.Button>("Help").RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                Check(guide);
+            }
+            frame.Width=frame.MinWidth;frame.Height=frame.MinHeight;frame.UpdateLayout();
+            foreach(string name in new[]{"Help","Adb","SaveZip","Remote","SyncTab","TransferTab"}){
+                var button=model.UI<System.Windows.Controls.Button>(name);
+                var pos=button.TranslatePoint(new System.Windows.Point(),frame);
+                Check(button.IsVisible&&button.ActualWidth>0&&pos.X>=0&&pos.Y>=0&&
+                      pos.X+button.ActualWidth<=frame.ActualWidth&&pos.Y+button.ActualHeight<=frame.ActualHeight);
+            }
+            frame.Width=1250;frame.Height=798;
             var sample=new[]{"gb","gbc","gba","nes","snes"}.Select(x=>new Item{Path=x,Folder=true,Modified=1767225600}).ToList();
             model.Header("RG34XX","Gladiator II","Single SD card","USB","/userdata","40 GB free");
             model.Render(true,sample.Where(x=>x.Name!="gba").ToList());model.Render(false,sample);
-            model.UI<System.Windows.Controls.TextBlock>("PcPath").Text=@"C:\Example\Backups\saves";
+            model.UI<System.Windows.Controls.TextBlock>("PcPath").Text=@"Example PC   •   Backups\saves";
             model.UI<System.Windows.Controls.TextBlock>("DevicePath").Text="/userdata/saves";
             model.UI<System.Windows.Controls.ListBox>("DeviceList").SelectedIndex=1;
             model.UI<System.Windows.Controls.Button>("Download").IsEnabled=true;
