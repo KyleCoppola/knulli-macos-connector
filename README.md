@@ -1,5 +1,7 @@
 # Unofficial Knulli Connector for macOS and Windows
 
+*Only tested on RG34XX*
+
 Choose your desktop edition. Both source previews are independent of KNULLI, Batocera and Anbernic and use the same [non-commercial license](LICENSE).
 
 | Desktop | Get started | What you can do |
